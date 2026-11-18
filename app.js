@@ -410,9 +410,8 @@
     const location = $('#eventLocationInput')?.value.trim();
     const description = $('#eventDescriptionInput')?.value.trim() || '';
     if (!date || !title || !startTime || !endTime || !location) return;
-    const { data: sessionData } = await supabase.auth.getSession();
     const { error } = await supabase.from('events').upsert({
-      event_date: date, title, type: 'meeting', start_time: startTime, end_time: endTime, location, description, created_by: sessionData.session.user.id,
+      event_date: date, title, type: 'meeting', start_time: startTime, end_time: endTime, location, description,
     }, { onConflict: 'event_date' });
     if (error) {
       if (message) message.textContent = error.message;

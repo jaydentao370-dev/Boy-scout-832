@@ -8,7 +8,6 @@ create table if not exists public.events (
   end_time time not null,
   location text not null,
   description text not null default '',
-  created_by uuid not null references auth.users(id) on delete restrict,
   created_at timestamptz not null default now()
 );
 
