@@ -223,7 +223,21 @@
     URL.revokeObjectURL(url);
   });
 
+  async function loadSavedEvents() {
+    if (!supabase) return;
+    const { data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location,description');
+    if (error) return;
+    data.forEach((saved) => {
+      const date = saved.event_date;
+      const startTime = String(saved.start_time).slice(0, 5);
+      const endTime = String(saved.end_time).slice(0, 5);
+      calendarEvents[date] = { title: saved.title, type: saved.type || 'meeting', time: `${startTime}–${endTime}`, location: saved.location, description: saved.description || '', start: `${date.replaceAll('-', '')}T${startTime.replace(':', '')}00`, end: `${date.replaceAll('-', '')}T${endTime.replace(':', '')}00` };
+    });
+    renderCalendar();
+  }
+
   renderCalendar();
+  loadSavedEvents();
 
   $('#closeEventDetails')?.addEventListener('click', () => $('#eventDetailsModal')?.classList.add('hidden'));
   $('#eventDetailsModal')?.addEventListener('click', (event) => {
@@ -242,6 +256,15 @@
   const createAccount = $('#createAccount');
   const authMessage = $('#authMessage');
   const greeting = $('#userGreeting');
+  let currentUserRole = null;
+
+  function setRoleControls(role) {
+    currentUserRole = role;
+    const canManage = ['spl', 'aspl'].includes(role);
+    if ($('#calendarAdmin')) $('#calendarAdmin').hidden = !canManage;
+    if (showCreateAccount) showCreateAccount.hidden = !canManage;
+    if (createAccountPanel && !canManage) createAccountPanel.hidden = true;
+  }
 
   function openModal() {
     modal?.classList.remove('hidden');
@@ -256,9 +279,15 @@
     modal?.classList.add('hidden');
   }
 
-  function setAuthSession(session) {
+  async function setAuthSession(session) {
     if (loginButton) loginButton.textContent = session ? 'Sign out' : 'Log in';
     if (greeting && session?.user?.email) greeting.textContent = session.user.email;
+    if (!session || !supabase) {
+      setRoleControls(null);
+      return;
+    }
+    const { data } = await supabase.from('users').select('role').eq('id', session.user.id).maybeSingle();
+    setRoleControls(data?.role || null);
   }
 
   loginButton?.addEventListener('click', async () => {
@@ -365,6 +394,48 @@
     });
     createAccount.disabled = false;
     if (authMessage) authMessage.textContent = error ? error.message : 'Account created. Check the email inbox if confirmation is required.';
+  });
+
+  $('#eventForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const message = $('#calendarAdminMessage');
+    if (!supabase || !['spl', 'aspl'].includes(currentUserRole)) {
+      if (message) message.textContent = 'Only SPL and ASPL accounts can manage the calendar.';
+      return;
+    }
+    const date = $('#eventDateInput')?.value;
+    const title = $('#eventTitleInput')?.value.trim();
+    const startTime = $('#eventStartInput')?.value;
+    const endTime = $('#eventEndInput')?.value;
+    const location = $('#eventLocationInput')?.value.trim();
+    const description = $('#eventDescriptionInput')?.value.trim() || '';
+    if (!date || !title || !startTime || !endTime || !location) return;
+    const { data: sessionData } = await supabase.auth.getSession();
+    const { error } = await supabase.from('events').upsert({
+      event_date: date, title, type: 'meeting', start_time: startTime, end_time: endTime, location, description, created_by: sessionData.session.user.id,
+    }, { onConflict: 'event_date' });
+    if (error) {
+      if (message) message.textContent = error.message;
+      return;
+    }
+    calendarEvents[date] = { title, type: 'meeting', time: `${startTime}–${endTime}`, location, description, start: `${date.replaceAll('-', '')}T${startTime.replace(':', '')}00`, end: `${date.replaceAll('-', '')}T${endTime.replace(':', '')}00` };
+    selectedEventKey = date;
+    renderCalendar();
+    if (message) message.textContent = 'Event saved.';
+  });
+
+  $('#deleteEvent')?.addEventListener('click', async () => {
+    const message = $('#calendarAdminMessage');
+    const date = $('#eventDateInput')?.value;
+    if (!supabase || !['spl', 'aspl'].includes(currentUserRole) || !date) return;
+    const { error } = await supabase.from('events').delete().eq('event_date', date);
+    if (error) {
+      if (message) message.textContent = error.message;
+      return;
+    }
+    delete calendarEvents[date];
+    renderCalendar();
+    if (message) message.textContent = 'Event deleted.';
   });
 
   if (supabase) {

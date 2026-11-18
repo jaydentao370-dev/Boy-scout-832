@@ -85,6 +85,7 @@
 
   <section class="section paper" id="calendar">
     <div class="heading"><div><small>PLAN AHEAD</small><h2>Troop calendar</h2></div><button class="btn outline" id="addCalendar" type="button">＋ Add selected event to calendar</button></div>
+    <div id="calendarAdmin" class="adminPanel" hidden><small>SPL / ASPL CALENDAR TOOLS</small><h3>Manage troop events</h3><form id="eventForm" class="eventForm"><label>Event title<input id="eventTitleInput" required placeholder="Troop meeting"></label><label>Date<input id="eventDateInput" type="date" required></label><label>Start time<input id="eventStartInput" type="time" required></label><label>End time<input id="eventEndInput" type="time" required></label><label>Location<input id="eventLocationInput" required placeholder="Troop Hall"></label><label>Description<textarea id="eventDescriptionInput" rows="2" placeholder="Event details"></textarea></label><div><button class="btn dark" type="submit">Save event</button><button class="btn outline" id="deleteEvent" type="button">Delete date</button></div><p id="calendarAdminMessage" class="demoNote" role="status"></p></form></div>
     <div class="calendar" aria-label="Troop calendar">
       <div class="calendarHeader"><button id="prevMonth" type="button" aria-label="Previous month">←</button><h3 id="calendarTitle">September 2026</h3><button id="nextMonth" type="button" aria-label="Next month">→</button></div>
       <div class="week"><small>Sun</small><small>Mon</small><small>Tue</small><small>Wed</small><small>Thu</small><small>Fri</small><small>Sat</small></div>
