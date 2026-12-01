@@ -225,10 +225,7 @@
 
   async function loadSavedEvents() {
     if (!supabase) return;
-    let { data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location,description');
-    if (error && /description.*schema cache/i.test(error.message || '')) {
-      ({ data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location'));
-    }
+    const { data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location');
     if (error) return;
     data.forEach((saved) => {
       const date = saved.event_date;
