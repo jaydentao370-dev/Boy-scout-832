@@ -225,13 +225,16 @@
 
   async function loadSavedEvents() {
     if (!supabase) return;
-    const { data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location,description');
+    let { data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location,description');
+    if (error && /description.*schema cache/i.test(error.message || '')) {
+      ({ data, error } = await supabase.from('events').select('event_date,title,type,start_time,end_time,location'));
+    }
     if (error) return;
     data.forEach((saved) => {
       const date = saved.event_date;
       const startTime = String(saved.start_time).slice(0, 5);
       const endTime = String(saved.end_time).slice(0, 5);
-      calendarEvents[date] = { title: saved.title, type: saved.type || 'meeting', time: `${startTime}–${endTime}`, location: saved.location, description: saved.description || '', start: `${date.replaceAll('-', '')}T${startTime.replace(':', '')}00`, end: `${date.replaceAll('-', '')}T${endTime.replace(':', '')}00` };
+      calendarEvents[date] = { title: saved.title, type: saved.type || 'meeting', time: `${startTime}–${endTime}`, location: saved.location, description: '', start: `${date.replaceAll('-', '')}T${startTime.replace(':', '')}00`, end: `${date.replaceAll('-', '')}T${endTime.replace(':', '')}00` };
     });
     renderCalendar();
   }
@@ -413,6 +416,10 @@
     const { error } = await supabase.from('events').upsert({
       event_date: date, title, type: 'meeting', start_time: startTime, end_time: endTime, location, description,
     }, { onConflict: 'event_date' });
+    if (error && /description.*schema cache/i.test(error.message || '')) {
+      const retry = await supabase.from('events').upsert({ event_date: date, title, type: 'meeting', start_time: startTime, end_time: endTime, location }, { onConflict: 'event_date' });
+      error = retry.error;
+    }
     if (error) {
       if (message) message.textContent = error.message;
       return;
