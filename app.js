@@ -279,6 +279,7 @@
 
   function closeLoginModal() {
     modal?.classList.add('hidden');
+    modal?.querySelector('.modalCard')?.classList.remove('createOnly');
   }
 
   async function setAuthSession(session) {
@@ -371,6 +372,7 @@
   adminCreateScout?.addEventListener('click', () => {
     if (!['spl', 'aspl'].includes(currentUserRole)) return;
     openModal();
+    modal?.querySelector('.modalCard')?.classList.add('createOnly');
     if (createAccountPanel) createAccountPanel.hidden = false;
   });
 
