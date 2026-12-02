@@ -270,6 +270,7 @@
 
   function openModal() {
     modal?.classList.remove('hidden');
+    modal?.querySelector('.modalCard')?.classList.remove('createOnly');
     $('#email')?.focus();
   }
 
@@ -374,6 +375,7 @@
     openModal();
     modal?.querySelector('.modalCard')?.classList.add('createOnly');
     if (createAccountPanel) createAccountPanel.hidden = false;
+    $('#newAccountEmail')?.focus();
   });
 
   createAccount?.addEventListener('click', async () => {
