@@ -29,9 +29,10 @@ Deno.serve(async (request) => {
       });
     }
 
-    const { email, password, role = 'scout' } = await request.json();
-    if (!email || !password || !['scout', 'spl', 'aspl'].includes(role)) {
-      throw new Error('A valid email, password, and role are required.');
+    const { email, password } = await request.json();
+    const role = 'scout';
+    if (!email || !password) {
+      throw new Error('A valid Scout email and temporary password are required.');
     }
 
     const adminClient = createClient(supabaseUrl, serviceRoleKey);
