@@ -249,6 +249,7 @@
   // -----------------------------
   const modal = $('#loginModal');
   const loginButton = $('#loginBtn');
+  const adminCreateScout = $('#adminCreateScout');
   const closeModal = $('#closeModal');
   const signIn = $('#signIn');
   const showCreateAccount = $('#showCreateAccount');
@@ -263,6 +264,7 @@
     const canManage = ['spl', 'aspl'].includes(role);
     if ($('#calendarAdmin')) $('#calendarAdmin').hidden = !canManage;
     if (showCreateAccount) showCreateAccount.hidden = !canManage;
+    if (adminCreateScout) adminCreateScout.hidden = !canManage;
     if (createAccountPanel && !canManage) createAccountPanel.hidden = true;
   }
 
@@ -364,6 +366,12 @@
 
     createAccountPanel.hidden = !createAccountPanel.hidden;
     if (authMessage) authMessage.textContent = '';
+  });
+
+  adminCreateScout?.addEventListener('click', () => {
+    if (!['spl', 'aspl'].includes(currentUserRole)) return;
+    openModal();
+    if (createAccountPanel) createAccountPanel.hidden = false;
   });
 
   createAccount?.addEventListener('click', async () => {
