@@ -411,7 +411,7 @@
     const description = $('#eventDescriptionInput')?.value.trim() || '';
     if (!date || !title || !startTime || !endTime || !location) return;
     const { error } = await supabase.from('events').upsert({
-      event_date: date, title, type: 'meeting', start_time: startTime, end_time: endTime, location,
+      event_date: date, name: title, title, type: 'meeting', start_time: startTime, end_time: endTime, location,
     }, { onConflict: 'event_date' });
     if (error) {
       if (message) message.textContent = error.message;
